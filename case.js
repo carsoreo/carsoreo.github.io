@@ -34,7 +34,7 @@ export function supportCase() {
   return {
     open: [
       'A made-up case, but a real kind of problem.',
-      'Ticket: “One laptop stopped reporting this morning. The user can browse the web just fine.”',
+      'Ticket: “One laptop stopped reporting this morning. The user also mentions warnings on some websites.”',
       'Tools: ping, status, logs, clock, restart, sync. Type quit to leave.',
     ],
     tools: Object.keys(tools),
@@ -45,8 +45,8 @@ export function supportCase() {
       done = true;
       return [...lines,
         `Solved in ${steps} steps. The write-up:`,
-        'Symptom  Laptop stopped reporting; web browsing still worked.',
-        'Cause    Its clock had fallen back to March, so it rejected the server’s certificate as not yet valid.',
+        'Symptom  Laptop stopped reporting, and some websites showed warnings.',
+        'Cause    Its clock had fallen back to March, so it took every certificate for one from the future, the server’s included.',
         'Fix      Set the clock from the time server, and confirmed a new report came in.',
         'Prevent  Check that time sync is on, and alert when a clock drifts.'];
     },

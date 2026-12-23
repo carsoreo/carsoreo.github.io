@@ -92,6 +92,11 @@ const spy = new IntersectionObserver(es => es.forEach(e => {
   }
 }), { rootMargin: '-45% 0px -50% 0px' });
 document.querySelectorAll('main > section[id], .hero').forEach(s => spy.observe(s));
+// Contact is short, so on a tall screen the page ends before it reaches the middle.
+addEventListener('scroll', () => {
+  if (innerHeight + scrollY < root.scrollHeight - 2) return;
+  for (const a of links) { const on = a.hash === '#contact'; a.classList.toggle('active', on); on ? a.setAttribute('aria-current', 'true') : a.removeAttribute('aria-current'); }
+}, { passive: true });
 
 /* ---------- Links on this page glide instead of jumping ---------- */
 const ease = t => t < .5 ? 4 * t ** 3 : 1 - (-2 * t + 2) ** 3 / 2;
@@ -346,7 +351,8 @@ $('copy').onclick = async e => {
 /* ---------- GitHub: when each listed repository was last updated ---------- */
 const el = (tag, props, ...kids) => { const n = Object.assign(document.createElement(tag), props); n.append(...kids); return n; };
 const ago = d => {
-  const days = Math.floor((Date.now() - new Date(d)) / 864e5);
+  const days = Math.floor((Date.now() - Date.parse(d)) / 864e5); // NaN for anything that isn't a date
+  if (!(days >= 0)) return '';
   if (days < 1) return 'today';
   if (days < 2) return 'yesterday';
   for (const [n, u] of [[365, 'year'], [30, 'month'], [1, 'day']]) if (days >= n) { const v = Math.floor(days / n); return `${v} ${u}${v > 1 ? 's' : ''} ago`; }
@@ -357,8 +363,9 @@ const ago = d => {
     const res = await fetch('https://api.github.com/users/carsoreo/repos?per_page=100');
     if (!res.ok) return;
     for (const r of await res.json()) {
-      const li = document.querySelector(`[data-repo="${CSS.escape(r.name)}"]`);
-      if (li) li.querySelector('.info').textContent += `, updated ${ago(r.pushed_at)}`;
+      const li = r?.name && document.querySelector(`[data-repo="${CSS.escape(r.name)}"]`);
+      const when = li && ago(r.pushed_at);
+      if (when) li.querySelector('.info').textContent += `, updated ${when}`;
     }
   } catch { /* offline: the list stands without dates */ }
 })();
@@ -389,7 +396,7 @@ const COMMANDS = {
   },
   theme: () => { const next = dark() ? 'light' : 'dark'; setTheme(next); return `Switched to ${next}.`; },
   motion: () => { setMotion(!moving()); return moving() ? 'Motion on.' : 'Motion paused.'; },
-  grid: () => { $('inspect').click(); return $('grid-view').hidden ? 'Grid hidden.' : 'Grid shown. Esc hides it.'; },
+  grid: () => { $('inspect').click(); return $('grid-view').hidden ? 'Grid hidden.' : 'Grid shown. Type grid again to hide it.'; },
   sudo: what => what === 'hire carson'
     ? ['Permission granted.', el('a', { textContent: 'carsoreo@gmail.com', href: 'mailto:carsoreo@gmail.com' })]
     : oops('You are not in the sudoers file. One command is allowed anyway: sudo hire carson'),
@@ -464,8 +471,12 @@ function run(line, typed = true) {
   if (fn === COMMANDS.clear) return;
   const lines = answer(line.trim(), result);
   out.append(...lines);
+  while (out.children.length > 200) out.firstChild.remove(); // a long session keeps its last 200 lines
   out.scrollTop = out.scrollHeight;
   type(typed ? lines.slice(1) : lines);
+  // A solved case ends with its write-up in view from the first line.
+  const solved = lines.find(p => p.textContent.startsWith('Solved in'));
+  if (solved) { finishTyping(); out.scrollTop += solved.getBoundingClientRect().top - out.getBoundingClientRect().top - 14; }
 }
 const past = []; let at = 0;
 $('term-form').addEventListener('submit', e => {

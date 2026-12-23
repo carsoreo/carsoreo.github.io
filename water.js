@@ -102,8 +102,13 @@ void main() {
 const rgb = css => { const c = new Option(); c.style.color = css; document.body.append(c); const m = getComputedStyle(c).color.match(/[\d.]+/g); c.remove(); return m.slice(0, 3).map(v => v / 255); };
 
 export function water(host, { word, calm }) {
-  const canvas = Object.assign(document.createElement('canvas'), { className: 'water' });
-  canvas.setAttribute('aria-hidden', 'true');
+  const canvas = document.createElement('canvas');
+  // Safari's engine can lose a WebGL canvas from the screen (after a rotation, or when it is drawn only once), and the
+  // name with it. There, each finished frame is copied to an ordinary canvas, which stays put.
+  const copy = navigator.vendor.startsWith('Apple') ? document.createElement('canvas').getContext('2d') : null;
+  const view = copy ? copy.canvas : canvas;
+  view.className = 'water';
+  view.setAttribute('aria-hidden', 'true');
   const gl = canvas.getContext('webgl2', { alpha: false, antialias: false, powerPreference: 'low-power' });
   const float = gl?.getExtension('EXT_color_buffer_float'); // smoother edges where the GPU allows it
   if (!gl) return null; // the flat colour underneath and the real heading are already there
@@ -140,7 +145,7 @@ export function water(host, { word, calm }) {
 
   // The name, drawn exactly where the real heading's lines sit.
   function drawWord() {
-    const o = canvas.getBoundingClientRect(), r = word.getBoundingClientRect(), pad = 40;
+    const o = view.getBoundingClientRect(), r = word.getBoundingClientRect(), pad = 40;
     box = [r.left - o.left - pad, H - (r.bottom - o.top) - pad, r.width + pad * 2, r.height + pad * 2];
     const c = document.createElement('canvas'), x = c.getContext('2d'), s = getComputedStyle(word);
     c.width = Math.ceil(box[2] * dpr); c.height = Math.ceil(box[3] * dpr);
@@ -166,7 +171,7 @@ export function water(host, { word, calm }) {
   function layout() {
     const r = host.getBoundingClientRect();
     W = r.width; H = r.height; dpr = Math.min(devicePixelRatio || 1, 2);
-    canvas.width = Math.round(W * dpr); canvas.height = Math.round(H * dpr);
+    view.width = canvas.width = Math.round(W * dpr); view.height = canvas.height = Math.round(H * dpr);
     lw = Math.ceil(W / PX); lh = Math.ceil(H / PX);
     for (const tex of [lightTex, tiltTex, softTex]) {
       gl.bindTexture(gl.TEXTURE_2D, tex);
@@ -234,6 +239,7 @@ export function water(host, { word, calm }) {
     gl.uniform4fv(ink.box, box); gl.uniform4fv(ink.calm, quiet);
     for (const k in colors) gl.uniform3fv(ink[k], colors[k]);
     gl.drawArrays(gl.TRIANGLES, 0, 3);
+    copy?.drawImage(canvas, 0, 0);
   }
   function tick(now) {
     frame = requestAnimationFrame(tick);
@@ -253,9 +259,9 @@ export function water(host, { word, calm }) {
   document.addEventListener('visibilitychange', wake);
   new ResizeObserver(layout).observe(host);
   // A lost context shows the plain hero instead of a frozen or black one.
-  canvas.addEventListener('webglcontextlost', () => { lost = true; wake(); canvas.remove(); host.classList.remove('wet'); });
+  canvas.addEventListener('webglcontextlost', () => { lost = true; wake(); view.remove(); host.classList.remove('wet'); });
 
-  host.prepend(canvas);
+  host.prepend(view);
   layout();
   host.classList.add('wet');
 
@@ -263,7 +269,7 @@ export function water(host, { word, calm }) {
     // x and y are viewport coordinates; amp is how hard the drop lands (0 to 1).
     drop(x, y, amp = .6) {
       if (!running) return;
-      const r = canvas.getBoundingClientRect();
+      const r = view.getBoundingClientRect();
       if (drops.length === MAX) drops.shift();
       drops.push({ x: x - r.left, y: y - r.top, age: 0, amp });
     },

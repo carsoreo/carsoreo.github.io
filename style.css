@@ -75,7 +75,7 @@ nav { position: fixed; inset: 0 0 auto; z-index: 40; color: var(--paper); transi
 nav.moved { background: var(--pool-base); }
 nav.solid { background: var(--bg); color: var(--text); box-shadow: 0 1px var(--rule); }
 nav > .wrap { display: flex; align-items: center; height: 72px; gap: 32px; }
-.mark { font: 700 20px/44px var(--display); letter-spacing: -.02em; color: inherit; text-decoration: none; opacity: 0; visibility: hidden; transition: opacity .25s, visibility .25s; }
+.mark { font: 700 20px/44px var(--display); letter-spacing: -.02em; white-space: nowrap; color: inherit; text-decoration: none; opacity: 0; visibility: hidden; transition: opacity .25s, visibility .25s; }
 nav.solid .mark, nav.open .mark { opacity: 1; visibility: visible; }
 nav ul { display: flex; gap: 4px; margin-left: auto; }
 nav ul a { display: block; padding: 0 12px; line-height: 44px; font-size: 16px; font-weight: 500; color: inherit; text-decoration: none; text-underline-offset: 7px; text-decoration-thickness: 2px; }
@@ -165,6 +165,12 @@ nav.solid .tools .btn { background: var(--text); color: var(--bg); border-color:
 .wide { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: 36px var(--gap); margin-top: clamp(40px, 5vw, 72px); align-items: center; }
 .wide .text { padding-left: clamp(0px, 2.5vw, 40px); }
 .wide .collapse { grid-column: 1 / -1; margin-top: -36px; }
+/* The same row the other way round: text first on wide screens, picture first on narrow ones. */
+.flip { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); margin-top: clamp(72px, 9vw, 128px); }
+.flip .plate { order: 2; }
+.flip .text { padding: 0 clamp(0px, 2.5vw, 40px) 0 0; }
+.plate.field { background: #1E4D2B; aspect-ratio: 16 / 10; display: grid; align-items: center; }
+.field img { width: 100%; height: auto; }
 .plate { position: relative; overflow: hidden; display: block; }
 .lab { background: var(--ink); color: #E8F0EC; display: flex; flex-direction: column; }
 .lab canvas { width: 100%; aspect-ratio: 16 / 11; cursor: crosshair; touch-action: manipulation; }
@@ -184,6 +190,10 @@ nav.solid .tools .btn { background: var(--text); color: var(--bg); border-color:
 .swatches span { flex: 1; min-width: 0; display: flex; flex-direction: column; justify-content: flex-end; padding: 16px; background: var(--c); color: var(--t); line-height: 1.25; overflow: hidden; transition: flex-grow .5s var(--ease-out); }
 .swatches b { font: 600 clamp(15px, 1.4vw, 20px)/1.1 var(--display); }
 .swatches i { font-style: normal; font-size: 14px; margin-top: 4px; }
+/* A bug written up as a support case: the project on the left, the case in ruled rows on the right. */
+.case-file { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 36px clamp(40px, 7vw, 112px); margin-top: clamp(72px, 9vw, 128px); }
+.case-file .skills { margin-top: 6px; }
+code { font: 400 .92em/1.4 var(--mono); overflow-wrap: anywhere; }
 .repos-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 4px 24px; margin-top: clamp(72px, 9vw, 128px); }
 .repos { margin-top: 12px; }
 .repos li { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 6fr) minmax(0, 3fr); gap: 4px var(--gap); padding-block: 8px; border-top: 1px solid var(--rule); align-items: baseline; }
@@ -271,13 +281,14 @@ footer { margin-top: var(--pad); font-size: 15px; }
   .tools { margin-left: auto; }
   nav.open { background: var(--bg); color: var(--text); height: 100dvh; overflow-y: auto; }
   .js nav.open ul { display: block; padding: 12px var(--edge); }
-  nav.open > .wrap { flex-wrap: wrap; height: auto; padding-top: 14px; row-gap: 32px; }
+  nav.open > .wrap { flex-wrap: wrap; height: auto; padding-top: 14px; gap: 32px 0; }
   nav.open ul { order: 3; width: 100%; margin: 0; padding: 0; }
   nav.open ul a { padding: 0; font: 700 clamp(38px, 11vw, 56px)/1.35 var(--display); letter-spacing: -.03em; }
   .hero-row, .career, .split { grid-template-columns: minmax(0, 1fr); }
   .chart { position: relative; top: 0; --yr: 54px; }
-  .wide { grid-template-columns: minmax(0, 1fr); }
+  .wide, .case-file { grid-template-columns: minmax(0, 1fr); }
   .wide .text { padding: 0; }
+  .flip .plate { order: 0; }
   .swatches span { padding: 12px 10px; }
   .about-text { grid-column: 1 / -1; margin-bottom: 24px; }
   .about .tall { grid-column: 8 / 13; grid-row: 2; }
@@ -304,10 +315,16 @@ footer { margin-top: var(--pad); font-size: 15px; }
   .stepper, #k-new { border-right-width: 1px !important; }
   #k-new, #k-status { border-top-width: 1px !important; }
   #k-status { margin: 0; justify-content: center; }
-  .term-out { height: 196px; }
+  .term-out { height: 330px; }
+  .hero .wrap { gap: 14px; }
+  .pair .swatches { height: 170px; }
+  .field { aspect-ratio: 16 / 9; }
 }
+@media (max-width: 360px) { .bar { font-size: 12px !important; letter-spacing: -.02em; } .bar span { padding-inline: 4px !important; } }
 @media (max-width: 480px) {
   .tools .btn { display: none; }
+  nav > .wrap { gap: 8px; }
+  .tools { gap: 0; margin-right: -10px; }
   .term-keys { grid-template-columns: repeat(2, 1fr); }
   .term-keys button:nth-child(3) { border-left: 0; }
   .term-keys button:nth-child(n + 3) { border-top: 1px solid #2C4B53; }
@@ -368,6 +385,9 @@ html:not(.js) nav ul { flex-wrap: wrap; margin-left: 0; }
 }
 
 @media print {
+  :root { color-scheme: light !important; }
+  h2 { animation: none !important; font-stretch: 100% !important; }
+  .skip, .hundred, .reveal-toggle, #inspect, #copy, .try, .swatches, .field { display: none !important; }
   nav, .water, .term, .lab, .actions, .grid-view, .chart, .pair .plate, .about img { display: none !important; }
   .hero { min-height: 0; padding: 0; background: none; color: #000; }
   .hero h1, .wet h1 { color: #000; font-size: 48px; }
