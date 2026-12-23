@@ -15,6 +15,7 @@ My resume site: one static page in plain HTML, CSS and JavaScript, with no frame
 - **A career chart drawn to scale.** Each bar runs from a role's first month to its last, and the role being read lights up.
 - **A K-means demo** next to the DataMatch project, which used the same method to group records.
 - **A working terminal.** It takes typed commands (`help`, `certs`, `open projects`), with Tab completion and history. Commands about the resume read their answers from the page's own markup, so the two can't disagree.
+- **A support case to solve.** Type `case` in the terminal: a made-up laptop has stopped reporting, and there are six tools to find out why. The fix only works once the cause has been found.
 - **A layout grid** that can be switched on over the page, with each heading's live type settings.
 - **Light and dark themes** built on `light-dark()`. They follow the system until the switch in the nav is used.
 - **A motion switch.** It starts on the system's reduced-motion setting, and the page is complete with it off.
@@ -27,6 +28,8 @@ index.html                 the content
 style.css                  tokens, layout, themes and motion
 app.js                     nav, chart, K-means demo, terminal, GitHub list
 water.js                   the hero's WebGL scene
+case.js                    the support case in the terminal
+404.html                   shown for any missing address
 fonts/                     self-hosted fonts, all under the SIL Open Font License
 Carson-Orejola-Resume.pdf  the resume the buttons open; replace it to update
 images/                    project photos, Durham photos, and the link-preview image (og.jpg)

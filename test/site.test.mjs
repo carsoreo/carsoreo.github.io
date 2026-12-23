@@ -3,6 +3,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
+import { supportCase } from '../case.js';
 
 const root = new URL('../', import.meta.url);
 const read = (path) => fs.readFileSync(new URL(path, root), 'utf8');
@@ -64,7 +65,9 @@ test('the share-card image exists at the size the meta tags give', () => {
 test('every terminal shortcut button runs a command that exists', () => {
   const shortcuts = all(/data-cmd="(\w+)/g);
   assert.ok(shortcuts.length > 0);
-  for (const cmd of shortcuts) assert.match(js, new RegExp(`\\n  ${cmd}: `), `no "${cmd}" command`);
+  const tools = supportCase().tools;
+  for (const cmd of shortcuts) assert.ok(tools.includes(cmd) || js.includes(`\n  ${cmd}: `), `no "${cmd}" command`);
+  for (const tool of tools) assert.ok(shortcuts.includes(tool), `no button for "${tool}"`);
 });
 
 test('the search data parses and names only profiles the page links to', () => {
@@ -96,4 +99,13 @@ test('the palette keeps its contrast', () => {
     ...pool.base.map((c) => [paper, c])];
   for (const [a, b] of pairs) assert.ok(ratio(a, b) >= 4.5, `${a} on ${b} is ${ratio(a, b).toFixed(2)}`);
   for (const c of [...pool.base, ...pool.line]) assert.ok(ratio(lemon, c) >= 3, `the name on ${c} is ${ratio(lemon, c).toFixed(2)}`);
+});
+
+test('the support case can only be solved by finding the cause first', () => {
+  const run = (...tools) => { const c = supportCase(); const said = tools.map((t) => c.use(t).join('\n')); return { done: c.done, said }; };
+  assert.equal(run('restart', 'status').done, false, 'a restart must not solve it');
+  assert.equal(run('sync', 'status').done, false, 'the fix must not work before the clock is checked');
+  const solved = run('logs', 'clock', 'sync', 'status');
+  assert.equal(solved.done, true);
+  assert.match(solved.said.at(-1), /Solved in 4 steps/);
 });
