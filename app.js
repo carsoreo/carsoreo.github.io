@@ -1,4 +1,5 @@
 import { water } from './water.js';
+import { supportCase } from './case.js';
 
 const root = document.documentElement;
 const $ = id => document.getElementById(id);
@@ -326,7 +327,7 @@ addEventListener('pageswap', e => {
   if (moving() && onScreen && new URL(e.activation.entry.url).pathname.startsWith('/photography/')) { plate.style.viewTransitionName = 'sky'; plate.firstElementChild.style.viewTransitionName = 'eagle'; }
   else e.viewTransition.skipTransition();
 });
-addEventListener('pagereveal', e => e.viewTransition?.skipTransition()); // coming back is a plain page load
+addEventListener('pagereveal', e => { e.viewTransition?.ready.catch(() => {}); e.viewTransition?.skipTransition(); }); // coming back is a plain page load
 addEventListener('pageshow', () => { // back again, from the cache
   const plate = document.querySelector('.plate.sky');
   plate.style.viewTransitionName = plate.firstElementChild.style.viewTransitionName = '';
@@ -370,13 +371,15 @@ const txt = (node, sel) => node.querySelector(sel).textContent.trim();
 const oops = s => el('span', { className: 'err', textContent: s });
 const SITES = { github: 'https://github.com/carsoreo', linkedin: 'https://www.linkedin.com/in/carson-orejola', photos: 'https://carsoreo.github.io/photography/', resume: 'Carson-Orejola-Resume.pdf' };
 const places = () => [...links.map(a => a.hash.slice(1)), ...Object.keys(SITES)];
+let ticket = null; // the support case being worked on, if any
 const COMMANDS = {
-  help: () => ['whoami, experience, certs, projects, github, contact', 'open <place>: ' + places().join(', '), 'theme, motion and grid change this page', 'clear empties the screen. Tab completes, Up recalls.'],
+  help: () => ['whoami, experience, certs, projects, github, contact', 'case is a small support case to solve', 'open <place>: ' + places().join(', '), 'theme, motion and grid change this page', 'clear empties the screen. Tab completes, Up recalls.'],
   whoami: () => [txt(document, 'h1'), txt(document, '.role'), `${txt(document, '.degree')}, ${txt(document, '#education .meta').split(',')[0]}`],
   experience: () => rows('.job', j => `${txt(j, '.meta').split(',')[0].padEnd(8)}${txt(j, 'h3')}`),
   certs: () => rows('.cert', c => `${txt(c, '.year').slice(-4)}  ${txt(c, 'h3')}`),
   projects: () => [...rows('.project', p => `${txt(p, 'h3')}: ${p.dataset.stack}`), 'More with: open projects'],
   github: () => rows('#gh-repos li', li => `${txt(li, 'a')}: ${txt(li, '.info')}`),
+  case: () => { ticket = supportCase(); return ticket.open; },
   contact: () => rows('.address a, #contact .actions a', a => el('a', { textContent: a.textContent.trim(), href: a.href })),
   open: place => {
     if (links.some(a => a.hash === '#' + place)) { go('#' + place); return `Scrolling to ${place}.`; }
@@ -437,7 +440,9 @@ type([...out.children], 700, false);
 
 // Typed text is only ever appended as a text node, never parsed as HTML.
 function answer(line, result) {
-  return [el('p', { className: 'cmd', textContent: line }), ...[result].flat().map(r => el('p', {}, r))];
+  // A line starting with "!" is a problem the visitor should notice.
+  const row = r => typeof r === 'string' && r[0] === '!' ? el('p', {}, oops(r.slice(1))) : el('p', {}, r);
+  return [el('p', { className: 'cmd', textContent: line }), ...[result].flat().map(row)];
 }
 // `typed` is false for a shortcut button: nobody typed that command, so its echo types out too.
 function run(line, typed = true) {
@@ -446,8 +451,16 @@ function run(line, typed = true) {
   finishTyping();
   const r = term.getBoundingClientRect();
   pool?.drop(r.left, r.top + r.height / 2, .9); // every command lands in the pool
-  const fn = Object.hasOwn(COMMANDS, name.toLowerCase()) && COMMANDS[name.toLowerCase()];
-  const result = fn ? fn(args.join(' ').toLowerCase()) : oops(`command not found: ${name}. Type help to see what works.`);
+  const word = name.toLowerCase(), fn = Object.hasOwn(COMMANDS, word) && COMMANDS[word];
+  let result;
+  if (ticket?.has(word)) result = ticket.use(word); // the case's own tools, while it is open
+  else if (ticket && word === 'quit') { ticket = null; result = 'Case closed unsolved. Type case to try again.'; }
+  else result = fn ? fn(args.join(' ').toLowerCase()) : oops(`command not found: ${name}. ${ticket ? `Tools: ${ticket.tools.join(', ')}.` : 'Type help to see what works.'}`);
+  if (ticket?.done) ticket = null;
+  const pressed = document.activeElement;
+  term.classList.toggle('on-case', !!ticket);
+  // The buttons may just have been swapped: keep the keyboard on the first one of the new row.
+  if (pressed?.dataset?.cmd && !pressed.offsetParent) term.querySelector(ticket ? '.tools-keys button' : '.term-keys button').focus({ preventScroll: true });
   if (fn === COMMANDS.clear) return;
   const lines = answer(line.trim(), result);
   out.append(...lines);
@@ -468,7 +481,7 @@ cmdIn.addEventListener('keydown', e => {
     cmdIn.value = past[at] ?? '';
   }
   // Tab only completes a unique match; otherwise it moves focus as usual, so the input is never a keyboard trap.
-  const hits = e.key === 'Tab' && !e.shiftKey && cmdIn.value ? Object.keys(COMMANDS).filter(c => c.startsWith(cmdIn.value.toLowerCase()) && c !== cmdIn.value) : [];
+  const hits = e.key === 'Tab' && !e.shiftKey && cmdIn.value ? [...Object.keys(COMMANDS), ...(ticket?.tools ?? [])].filter(c => c.startsWith(cmdIn.value.toLowerCase()) && c !== cmdIn.value) : [];
   if (hits.length === 1) { e.preventDefault(); cmdIn.value = hits[0]; }
 });
 term.addEventListener('click', e => {
