@@ -5,28 +5,34 @@
 ![No framework](https://img.shields.io/badge/framework-none-0D2B33?style=flat-square)
 ![Hosted on GitHub Pages](https://img.shields.io/badge/hosted-GitHub_Pages-00978D?style=flat-square&logo=github)
 
-My resume site: a single static page with no framework and no build step.
+My resume site: one static page in plain HTML, CSS and JavaScript, with no framework, no build step and no dependencies.
 
 **→ [carsoreo.github.io](https://carsoreo.github.io)**
 
 ## What's in it
 
-- **Design tokens.** Every color, type size and easing curve is a CSS custom property, documented in [`docs/design-system.md`](docs/design-system.md). The palette comes from Sanzo Wada's *A Dictionary of Color Combinations*.
-- **Contrast rules.** Each text and background pair has a measured WCAG contrast ratio and a rule for where it may be used. Benzol Green, for example, is only for large text and icons.
-- **Light and dark themes** follow `prefers-color-scheme` by swapping semantic tokens, not individual colors.
-- **Layout and motion** are based on measurements of enterprise sites (Tanium, Cisco) at a fixed viewport. The computed styles are recorded in [`docs/ui-teardown.md`](docs/ui-teardown.md).
-- **A working terminal in the hero.** It takes typed commands (`help`, `certs`, `open projects`), with Tab completion and ↑ history, and types its answers out. Each command reads its answer from the page's own markup, so the terminal and the page can't disagree.
-- **GitHub section.** The page asks the GitHub API for my most recently updated repositories when it loads.
+- **The pool.** The hero is a WebGL2 scene in [`water.js`](water.js). A sheet of light is pushed around by moving waves and lands on the floor; where it bunches up, the floor is bright. The name is drawn through the same water, so ripples from the pointer or the terminal bend the letters. The real heading stays in the page for search and screen readers, and without WebGL the hero is a flat color with the heading on top.
+- **A career chart drawn to scale.** Each bar runs from a role's first month to its last, and the role being read lights up.
+- **A K-means demo** next to the DataMatch project, which used the same method to group records.
+- **A working terminal.** It takes typed commands (`help`, `certs`, `open projects`), with Tab completion and history. Commands about the resume read their answers from the page's own markup, so the two can't disagree.
+- **A layout grid** that can be switched on over the page, with each heading's live type settings.
+- **Light and dark themes** built on `light-dark()`. They follow the system until the switch in the nav is used.
+- **A motion switch.** It starts on the system's reduced-motion setting, and the page is complete with it off.
+- **Contrast.** The palette is from Sanzo Wada's *A Dictionary of Color Combinations*; a test checks the text pairs against WCAG AA.
 
 ## Structure
 
 ```
-index.html              the whole site: markup, styles and scripts
-Carson-Orejola-Resume.pdf  the resume the hero button opens; replace it to update
-images/                 DataMatch poster and team photo, and the link-preview image (og.jpg)
-docs/design-system.md   tokens, contrast rules, type scale, motion
-docs/ui-teardown.md     layout and motion research the design is based on
-test/site.test.mjs      static checks on index.html
+index.html                 the content
+style.css                  tokens, layout, themes and motion
+app.js                     nav, chart, K-means demo, terminal, GitHub list
+water.js                   the hero's WebGL scene
+fonts/                     self-hosted fonts, all under the SIL Open Font License
+Carson-Orejola-Resume.pdf  the resume the buttons open; replace it to update
+images/                    project photos, Durham photos, and the link-preview image (og.jpg)
+docs/design-system.md      color, type, layout and motion rules
+docs/ui-teardown.md        research behind the first version of the design
+test/site.test.mjs         static checks
 ```
 
 ## Running locally
@@ -46,7 +52,7 @@ Pushing to `main` deploys to GitHub Pages.
 node --test
 ```
 
-The tests check that every local file and in-page link resolves, ids are unique, images have alt text and the right dimensions, and the link-preview image matches its meta tags. They run on every push.
+The tests check that every local file and in-page link resolves, ids are unique and match the scripts, images have alt text and the right dimensions, the link-preview image matches its meta tags, and the palette keeps its contrast. They run on every push.
 
 ## Related
 
