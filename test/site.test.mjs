@@ -1,16 +1,23 @@
-// Static checks on index.html: local files and in-page links resolve, images are described and sized,
-// and the share-card image matches its meta tags. Run with `node --test`.
+// Static checks on the page: local files and in-page links resolve, images are described and sized, the share-card
+// image matches its meta tags, and the palette keeps its contrast. Run with `node --test`.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 
 const root = new URL('../', import.meta.url);
-const html = fs.readFileSync(new URL('index.html', root), 'utf8');
+const read = (path) => fs.readFileSync(new URL(path, root), 'utf8');
+const html = read('index.html'), css = read('style.css'), js = read('app.js');
 const all = (re) => [...html.matchAll(re)].map((m) => m[1]);
 
-// Width and height from a JPEG's SOF segment.
-function jpegSize(path) {
+// Width and height from a JPEG's SOF segment, or a WebP's first chunk.
+function imageSize(path) {
   const buf = fs.readFileSync(new URL(path, root));
+  if (buf.toString('latin1', 8, 12) === 'WEBP') {
+    const kind = buf.toString('latin1', 12, 16);
+    if (kind === 'VP8X') return { w: 1 + buf.readUIntLE(24, 3), h: 1 + buf.readUIntLE(27, 3) };
+    if (kind === 'VP8 ') return { w: buf.readUInt16LE(26) & 0x3fff, h: buf.readUInt16LE(28) & 0x3fff };
+    throw new Error(`${path}: ${kind} WebP`);
+  }
   let i = 2;
   while (i + 9 <= buf.length) {
     const marker = buf[i + 1];
@@ -25,7 +32,8 @@ function jpegSize(path) {
 test('every local src and href points to a file in the repo', () => {
   const local = all(/(?:src|href)="([^"#$][^"]*)"/g).filter((u) => !/^(https?:|mailto:|tel:|data:)/.test(u));
   assert.ok(local.length > 0);
-  for (const path of local) assert.ok(fs.existsSync(new URL(path, root)), `${path} is missing`);
+  const styled = [...css.matchAll(/url\(([^)]+)\)/g)].map((m) => m[1]);
+  for (const path of [...local, ...styled]) assert.ok(fs.existsSync(new URL(path, root)), `${path} is missing`);
 });
 
 test('every in-page link has a target, and ids are unique', () => {
@@ -39,9 +47,10 @@ test('images have alt text and the right width and height', () => {
   assert.ok(imgs.length > 0);
   for (const tag of imgs) {
     const attr = (name) => tag.match(new RegExp(`\\s${name}="([^"]*)"`))?.[1];
-    assert.ok(attr('alt')?.trim(), `${tag} has no alt text`);
+    // An empty alt is only for the eagle, whose link is hidden from screen readers and repeated in words below it.
+    assert.ok(attr('alt')?.trim() || attr('src') === 'images/eagle.webp', `${tag} has no alt text`);
     // width/height reserve the space before the image loads; they must match its aspect ratio.
-    const { w, h } = jpegSize(attr('src'));
+    const { w, h } = imageSize(attr('src'));
     assert.ok(Math.abs(w / h - attr('width') / attr('height')) < 0.01, `${attr('src')} is ${w}x${h}`);
   }
 });
@@ -49,13 +58,13 @@ test('images have alt text and the right width and height', () => {
 test('the share-card image exists at the size the meta tags give', () => {
   const meta = (p) => html.match(new RegExp(`property="${p}" content="([^"]+)"`))?.[1];
   const path = meta('og:image').replace('https://carsoreo.github.io/', '');
-  assert.deepEqual(jpegSize(path), { w: Number(meta('og:image:width')), h: Number(meta('og:image:height')) });
+  assert.deepEqual(imageSize(path), { w: Number(meta('og:image:width')), h: Number(meta('og:image:height')) });
 });
 
 test('every terminal shortcut button runs a command that exists', () => {
   const shortcuts = all(/data-cmd="(\w+)/g);
   assert.ok(shortcuts.length > 0);
-  for (const cmd of shortcuts) assert.match(html, new RegExp(`\\n    ${cmd}: `), `no "${cmd}" command`);
+  for (const cmd of shortcuts) assert.match(js, new RegExp(`\\n  ${cmd}: `), `no "${cmd}" command`);
 });
 
 test('the search data parses and names only profiles the page links to', () => {
@@ -67,4 +76,24 @@ test('the search data parses and names only profiles the page links to', () => {
 test('the page declares its language and has a title', () => {
   assert.match(html, /<html lang="en">/);
   assert.match(html, /<title>[^<]+<\/title>/);
+});
+
+test('every id the scripts look up is on the page', () => {
+  const ids = new Set(all(/\sid="([^"]+)"/g));
+  for (const [, id] of js.matchAll(/\$\('([\w-]+)'\)/g)) assert.ok(ids.has(id), `#${id} is not on the page`);
+});
+
+// The pairs text is actually set in. 4.5 is the WCAG AA minimum for body text, 3 for large text.
+test('the palette keeps its contrast', () => {
+  const lum = (hex) => {
+    const [r, g, b] = [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16) / 255).map((c) => (c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4));
+    return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+  };
+  const ratio = (a, b) => { const [x, y] = [lum(a), lum(b)].sort((p, q) => q - p); return (x + 0.05) / (y + 0.05); };
+  const pool = Object.fromEntries([...css.matchAll(/--pool-(base|line): light-dark\((#\w{6}), (#\w{6})\)/g)].map((m) => [m[1], [m[2], m[3]]]));
+  const [paper, ink, lemon, sage, blue] = ['#FBF8EF', '#0D2B33', '#FFEFAE', '#96D1AA', '#007190'];
+  const pairs = [[ink, paper], ['#4A5F63', paper], ['#E8F0EC', ink], ['#A9C4C0', ink], [ink, sage], [ink, lemon], [paper, blue], ['#7F9C9C', ink], [ink, '#A9CFDA'], ['#E8F0EC', '#1F5566'], [ink, '#7CC3D8'],
+    ...pool.base.map((c) => [paper, c])];
+  for (const [a, b] of pairs) assert.ok(ratio(a, b) >= 4.5, `${a} on ${b} is ${ratio(a, b).toFixed(2)}`);
+  for (const c of [...pool.base, ...pool.line]) assert.ok(ratio(lemon, c) >= 3, `the name on ${c} is ${ratio(lemon, c).toFixed(2)}`);
 });
