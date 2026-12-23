@@ -2,6 +2,8 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
+<!-- Only this site's own files run or load, plus the GitHub API for the repository dates. A changed inline script needs a new hash; the test prints it. -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-3Wmzl81FAuKvZF6bIFVU66uylGV+VHbUdFOXDdFW/20='; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src https://api.github.com; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Carson Orejola, Technical Support Engineer</title>
 <meta name="description" content="Carson Orejola is a Technical Support Engineer at Tanium in Durham, NC, with a computer science degree from NC State. Experience, projects, certifications and resume.">
@@ -46,11 +48,13 @@
   {
     const root = document.documentElement, saved = k => { try { return localStorage.getItem(k); } catch { return null; } };
     root.classList.add('js');
-    if (saved('theme')) root.dataset.theme = saved('theme');
-    root.dataset.motion = saved('motion') ?? (matchMedia('(prefers-reduced-motion: reduce)').matches ? 'off' : 'on');
+    if (['light', 'dark'].includes(saved('theme'))) root.dataset.theme = saved('theme');
+    root.dataset.motion = ['on', 'off'].includes(saved('motion')) ? saved('motion') : matchMedia('(prefers-reduced-motion: reduce)').matches ? 'off' : 'on';
+    // If app.js can't load, the page falls back to its no-script layout.
+    addEventListener('error', e => { if (e.target.tagName === 'SCRIPT') root.classList.remove('js'); }, true);
   }
 </script>
-<script type="module" src="app.js" onerror="document.documentElement.classList.remove('js')"></script>
+<script type="module" src="app.js"></script>
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
@@ -93,7 +97,7 @@
       <div class="hero-row">
         <div class="pitch">
           <p class="role">Technical Support Engineer, Durham, NC</p>
-          <p class="lede">I work support cases at Tanium for some of its largest customers, including Fortune 100 enterprises and U.S. government organizations, with a 97%+ customer satisfaction score. I&rsquo;m looking for new, challenging roles in tech where I can stay technical and close to customers.</p>
+          <p class="lede">I work support cases at Tanium for some of its largest customers, including Fortune 100 enterprises and U.S. government organizations, with a 97%+ customer satisfaction score. I&rsquo;m looking for a role where I can stay technical and close to customers.</p>
           <div class="actions">
             <a class="btn" href="Carson-Orejola-Resume.pdf" target="_blank">View resume</a>
             <a class="btn line" href="mailto:carsoreo@gmail.com">Email me</a>
@@ -109,10 +113,10 @@
             <input id="term-cmd" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="go" placeholder="help">
           </form>
           <div class="term-keys">
+            <button type="button" data-cmd="case">case</button>
             <button type="button" data-cmd="experience">experience</button>
             <button type="button" data-cmd="certs">certs</button>
             <button type="button" data-cmd="projects">projects</button>
-            <button type="button" data-cmd="case">case</button>
           </div>
           <div class="term-keys tools-keys">
             <button type="button" data-cmd="ping">ping</button>
@@ -204,7 +208,7 @@
           <p>A web app that finds duplicate records for SAS&rsquo;s Data Management Unit. It groups likely matches with K-means, scores how confident each match is, and lets data stewards review, split and join the groups, with a log of every change.</p>
           <p class="stack">React, Python, Flask, MySQL, Docker</p>
           <!-- Code is sponsor-owned, so the plate is a demo written for this page and the photos are the team's public showcase. -->
-          <p class="try">The plot is a small K-means demo made for this page. Click it to add points where you like, and watch the groups move.</p>
+          <p class="try">The plot is a small K-means demo made for this page. Tap or click it to add points, and watch the groups move.</p>
           <button class="link reveal-toggle" type="button" aria-expanded="false" aria-controls="datamatch-shots">Show the poster and team photo</button>
         </div>
         <div class="collapse" id="datamatch-shots"><div class="collapse-inner">
@@ -230,6 +234,34 @@
           </div>
           <p class="caption">The team at NC State&rsquo;s senior design showcase. <a href="https://www.linkedin.com/posts/carson-orejola_pleasure-working-with-everyone-activity-7194406125784420352-pScL" target="_blank" rel="noopener">See the LinkedIn post</a></p>
         </div></div>
+      </article>
+
+      <article class="project case-file" data-stack="Python, Trakt API">
+        <div class="text">
+          <h3>Letterboxd to Trakt sync</h3>
+          <p class="meta">A command-line tool for people who log films on Letterboxd and use apps that read Trakt</p>
+          <p>It copies watches, ratings and watchlists across every few hours, and skips anything that is already there. This is one of its bugs, from symptom to test.</p>
+          <p class="stack">Python, Trakt API</p>
+          <p class="links"><a class="link" href="https://github.com/carsoreo/letterboxd-trakt-sync/pull/2" target="_blank" rel="noopener">See the fix</a> <a class="link" href="https://github.com/carsoreo/letterboxd-trakt-sync" target="_blank" rel="noopener">Code</a></p>
+        </div>
+        <dl class="skills">
+          <div><dt>Symptom</dt><dd>On Windows the sync stopped with <code>OSError: [Errno 22] Invalid argument</code>. Linux and macOS were fine.</dd></div>
+          <div><dt>Cause</dt><dd>The history held a film dated before 1970, and Windows can&rsquo;t turn a time that old into local time. Films logged without a date get their release date, so any older film could set it off.</dd></div>
+          <div><dt>Fix</dt><dd>When that conversion fails, work out the day from the computer&rsquo;s current time offset. Dates from 1970 on are handled exactly as before.</dd></div>
+          <div><dt>Check</dt><dd>A new test uses a film dated 1954. It failed on Windows before the fix and passes now.</dd></div>
+        </dl>
+      </article>
+
+      <article class="project wide flip" data-stack="Node.js, Yahoo and Sleeper APIs">
+        <a class="plate field" href="https://theboysff.duckdns.org" target="_blank" rel="noopener" tabindex="-1" aria-hidden="true"><img src="images/hall-of-fame.webp" width="1400" height="542" loading="lazy" alt=""></a>
+        <div class="text">
+          <h3>Fantasy league Hall of Fame</h3>
+          <p class="meta">Live site for my 12-person fantasy football league</p>
+          <p>It collects seven seasons of scores, lineups, trades and drafts from Yahoo, and can read Sleeper too. From that it settles the arguments: who won each trade, who drafts best, and how much of a winning record was luck.</p>
+          <p>The build has no dependencies and writes the whole site as one HTML page, so any Yahoo or Sleeper league can run its own.</p>
+          <p class="stack">Node.js, Yahoo and Sleeper APIs</p>
+          <p class="links"><a class="link" href="https://theboysff.duckdns.org" target="_blank" rel="noopener">Open the site</a> <a class="link" href="https://github.com/carsoreo/gold-jacket" target="_blank" rel="noopener">Code</a></p>
+        </div>
       </article>
 
       <div class="pair">
@@ -261,10 +293,9 @@
       <div class="repos-head"><h3>More on GitHub</h3><a class="link" href="https://github.com/carsoreo" target="_blank" rel="noopener">github.com/carsoreo</a></div>
       <!-- A chosen few; app.js adds when each was last updated. -->
       <ul class="repos" id="gh-repos">
-        <li data-repo="move-the-chains"><a href="https://github.com/carsoreo/move-the-chains" target="_blank" rel="noopener">move-the-chains</a><p>Discord and GroupMe bot for a fantasy football league. It posts trades, player news and weekly recaps.</p><span class="info">JavaScript</span></li>
+        <li data-repo="gcfill"><a href="https://github.com/carsoreo/gcfill" target="_blank" rel="noopener">gcfill</a><p>Lets Dolphin players on Linux fill empty GameCube adapter slots with ordinary gamepads, even in the middle of a game.</p><span class="info">C and Python</span></li>
+        <li data-repo="move-the-chains"><a href="https://github.com/carsoreo/move-the-chains" target="_blank" rel="noopener">move-the-chains</a><p>Posts a Sleeper fantasy league&rsquo;s trades, waiver claims, player news and weekly recaps to Discord for its managers.</p><span class="info">JavaScript</span></li>
         <li data-repo="bird-id"><a href="https://github.com/carsoreo/bird-id" target="_blank" rel="noopener">bird-id</a><p>Finds the birds in a photo, identifies the species with BioCLIP and eBird data, and edits the shot.</p><span class="info">Python</span></li>
-        <li data-repo="parametric-prints"><a href="https://github.com/carsoreo/parametric-prints" target="_blank" rel="noopener">parametric-prints</a><p>3D-printable parts written in Python. Every push rebuilds the models and checks that they fit the printer.</p><span class="info">Python</span></li>
-        <li data-repo="letterboxd-trakt-sync"><a href="https://github.com/carsoreo/letterboxd-trakt-sync" target="_blank" rel="noopener">letterboxd-trakt-sync</a><p>Syncs a Letterboxd diary and ratings to Trakt. Plain Python with no dependencies.</p><span class="info">Python</span></li>
       </ul>
     </div>
   </section>

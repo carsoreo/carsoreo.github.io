@@ -3,6 +3,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
+import crypto from 'node:crypto';
 import { supportCase } from '../case.js';
 
 const root = new URL('../', import.meta.url);
@@ -48,8 +49,8 @@ test('images have alt text and the right width and height', () => {
   assert.ok(imgs.length > 0);
   for (const tag of imgs) {
     const attr = (name) => tag.match(new RegExp(`\\s${name}="([^"]*)"`))?.[1];
-    // An empty alt is only for the eagle, whose link is hidden from screen readers and repeated in words below it.
-    assert.ok(attr('alt')?.trim() || attr('src') === 'images/eagle.webp', `${tag} has no alt text`);
+    // An empty alt is only for project pictures whose link is hidden from screen readers and repeated in words below.
+    assert.ok(attr('alt')?.trim() || ['images/eagle.webp', 'images/hall-of-fame.webp'].includes(attr('src')), `${tag} has no alt text`);
     // width/height reserve the space before the image loads; they must match its aspect ratio.
     const { w, h } = imageSize(attr('src'));
     assert.ok(Math.abs(w / h - attr('width') / attr('height')) < 0.01, `${attr('src')} is ${w}x${h}`);
@@ -108,4 +109,12 @@ test('the support case can only be solved by finding the cause first', () => {
   const solved = run('logs', 'clock', 'sync', 'status');
   assert.equal(solved.done, true);
   assert.match(solved.said.at(-1), /Solved in 4 steps/);
+});
+
+test('the security policy allows exactly the inline script on the page', () => {
+  const csp = html.match(/http-equiv="Content-Security-Policy" content="([^"]+)"/)[1];
+  const inline = [...html.replaceAll('\r\n', '\n').matchAll(/<script>([\s\S]*?)<\/script>/g)].map((m) => `'sha256-${crypto.createHash('sha256').update(m[1]).digest('base64')}'`);
+  assert.deepEqual(csp.match(/'sha256-[^']+'/g), inline, `script-src should list ${inline.join(' ')}`);
+  assert.doesNotMatch(csp.match(/script-src[^;]*/)[0], /unsafe/);
+  assert.doesNotMatch(html, /<[^>]+\son\w+="/, 'inline handlers are blocked by the policy');
 });
