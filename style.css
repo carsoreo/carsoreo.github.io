@@ -49,7 +49,9 @@ main :is(a, button, input) { scroll-margin-top: 88px; } /* keeps a focused contr
 h1, h2, h3, p, ul, ol, dl, dd, figure { margin: 0; padding: 0; }
 ul, ol { list-style: none; }
 img, canvas { display: block; max-width: 100%; }
-button { font: inherit; color: inherit; background: none; border: 0; border-radius: 0; padding: 0; cursor: pointer; }
+button { font: inherit; color: inherit; background: none; border: 0; border-radius: 0; padding: 0; cursor: pointer; -webkit-user-select: none; user-select: none; }
+a, button { -webkit-tap-highlight-color: transparent; touch-action: manipulation; } /* no gray box, and quick taps on + don't zoom the page */
+:is(.link, nav ul a):active { opacity: .65; }
 svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: square; }
 .defs { position: absolute; }
 .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
@@ -70,6 +72,8 @@ p, li, dd { text-wrap: pretty; }
 .btn.line { background: transparent; color: inherit; border-color: currentColor; }
 .btn.small { min-height: 44px; padding: 0 18px; font-size: 15px; }
 .btn:active { translate: 0 1px; }
+.icon:active { background: color-mix(in srgb, currentColor 14%, transparent); }
+:is(.term-keys, .lab-bar) button:active { background: var(--sage); color: var(--ink); }
 .actions { display: flex; flex-wrap: wrap; gap: 12px; }
 
 /* Nav: sits on the pool, then on the page's own ground once the hero has gone by */
@@ -104,9 +108,9 @@ nav.solid .tools .btn { background: var(--text); color: var(--bg); border-color:
 /* Terminal: a working prompt whose answers are read from this page (see app.js) */
 .term { background: var(--ink); color: #A9C4C0; font: 400 14px/1.6 var(--mono); cursor: text; }
 .term:focus-within { outline: 2px solid var(--lemon); outline-offset: 0; }
-.term-out { height: clamp(150px, 23svh, 208px); overflow-y: auto; overscroll-behavior: contain; padding: 18px 20px 6px; scrollbar-width: thin; scrollbar-color: #3B5A62 transparent; }
+.term-out { height: clamp(150px, 23svh, 208px); height: calc(round(clamp(116px, 23svh - 34px, 180px), 1.6em) + 34px); overflow-y: auto; overscroll-behavior: contain; padding: 18px 20px 4px; scrollbar-width: thin; scrollbar-color: #3B5A62 transparent; }
 .term-out:focus-visible { outline: 0; }
-/* Hanging indent, so a wrapped line stays under its own entry. */
+/* Its height is a whole number of lines, so none is cut in half. Hanging indent, so a wrapped line stays under its own entry. */
 .term-out p { padding-left: 2ch; text-indent: -2ch; overflow-wrap: anywhere; white-space: pre-wrap; }
 .term-out .cmd { color: #E8F0EC; }
 .term-out .cmd:not(:first-child) { margin-top: 12px; }
@@ -282,9 +286,9 @@ footer { margin-top: var(--pad); font-size: 15px; }
   nav.open li.extra { display: block; }
   .tools { margin-left: auto; }
   nav.open { background: var(--bg); color: var(--text); height: 100dvh; overflow-y: auto; }
-  .js nav.open ul { display: block; padding: 12px var(--edge); }
+  .js nav.open ul { display: block; padding: 12px 0; }
   nav.open > .wrap { flex-wrap: wrap; height: auto; padding-top: 14px; gap: 32px 0; }
-  nav.open ul { order: 3; width: 100%; margin: 0; padding: 0; }
+  nav.open ul { order: 3; width: 100%; margin: 0; }
   nav.open ul a { padding: 0; font: 700 clamp(38px, 11vw, 56px)/1.35 var(--display); letter-spacing: -.03em; }
   .hero-row, .career, .split { grid-template-columns: minmax(0, 1fr); }
   .chart { position: relative; top: 0; --yr: 54px; }
@@ -317,12 +321,19 @@ footer { margin-top: var(--pad); font-size: 15px; }
   .stepper, #k-new { border-right-width: 1px !important; }
   #k-new, #k-status { border-top-width: 1px !important; }
   #k-status { margin: 0; justify-content: center; }
-  .term-out { height: 330px; }
+  .term-out { height: calc(14 * 1.6em + 34px); } /* the opening answer, whole, on most phones */
   .hero .wrap { gap: 14px; }
   .pair .swatches { height: 170px; }
   .field { aspect-ratio: 16 / 9; }
 }
-@media (max-width: 360px) { .bar { font-size: 12px !important; letter-spacing: -.02em; } .bar span { padding-inline: 4px !important; } }
+@media (max-width: 360px) {
+  .bar { font-size: 12px !important; letter-spacing: -.02em; } .bar span { padding-inline: 4px !important; }
+  .swatches { flex-wrap: wrap; }
+  .swatches span { flex-basis: 50%; }
+  .lab-bar { font-size: 14px; }
+  .lab-bar :is(button, #k-status) { padding-inline: 8px; min-width: 40px; }
+  #k-status { line-height: 1.25; text-align: center; text-wrap: balance; }
+}
 @media (max-width: 480px) {
   .tools .btn { display: none; }
   nav > .wrap { gap: 8px; }
@@ -335,6 +346,7 @@ footer { margin-top: var(--pad); font-size: 15px; }
   .tools-keys button:nth-child(3n + 1) { border-left: 0; }
   .tools-keys button:nth-child(n + 4) { border-top: 1px solid #2C4B53; }
   .hero .actions .btn { flex: 1 1 auto; justify-content: center; }
+  .hero .actions .btn:first-child { flex-basis: 100%; }
   .bar { left: 38%; width: 38%; font-size: 14px; } .bar span { padding-inline: 7px; } .bar.study { left: 16%; width: 20%; } .cert-dot { left: calc(82% + var(--n, 0) * 18px); }
   .lanes span:nth-child(1) { left: 16%; } .lanes span:nth-child(2) { left: 38%; } .lanes span:nth-child(3) { left: 80%; }
 }
