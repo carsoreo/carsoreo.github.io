@@ -32,7 +32,7 @@ case.js                    the support case in the terminal
 404.html                   shown for any missing address
 fonts/                     self-hosted fonts, all under the SIL Open Font License
 Carson-Orejola-Resume.pdf  the resume the buttons open; replace it to update
-images/                    project photos, Durham photos, and the link-preview image (og.jpg)
+images/                    project photos, Durham photos, and the link-preview image (og.jpg: the first screen at 1200 by 630 without the menu, buttons and terminal; take it again when the opening text changes)
 docs/design-system.md      color, type, layout and motion rules
 docs/ui-teardown.md        research behind the first version of the design
 test/site.test.mjs         static checks
