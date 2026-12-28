@@ -11,6 +11,7 @@
   --bg: #FBF8EF; --text: #0D2B33; --muted: #4A5F63; --rule: #CFD5CB;
   --bar: #A9CFDA; --bar-text: #0D2B33; --bar-on: #007190; --bar-on-text: #FBF8EF;
   --cert-bg: #96D1AA; --cert-text: #0D2B33; --cert-rule: #6FAE88;
+  --slab: #0D2B33;
   --contact-bg: #FFEFAE; --contact-text: #0D2B33; --contact-on: #FFEFAE;
   /* The pool. water.js reads these four, so the shader and the plain fallback share one set of colors. */
   --pool-base: #007190; --pool-line: #1A84A0; --pool-core: #7CC6C8; --pool-letter: var(--lemon);
@@ -28,6 +29,7 @@
     --bg: light-dark(#FBF8EF, #0D2B33); --text: light-dark(#0D2B33, #E8F0EC); --muted: light-dark(#4A5F63, #A9C4C0); --rule: light-dark(#CFD5CB, #2C4B53);
     --bar: light-dark(#A9CFDA, #1F5566); --bar-text: light-dark(#0D2B33, #E8F0EC); --bar-on: light-dark(#007190, #7CC3D8); --bar-on-text: light-dark(#FBF8EF, #0D2B33);
     --cert-bg: light-dark(#96D1AA, #0F4A4A); --cert-text: light-dark(#0D2B33, #E8F0EC); --cert-rule: light-dark(#6FAE88, #2B6967);
+    --slab: light-dark(#0D2B33, #12363F); /* the K-means plate: ink on paper, and a shade lighter than the page in the dark */
     --contact-bg: light-dark(#FFEFAE, #12363F); --contact-text: light-dark(#0D2B33, #FFEFAE); --contact-on: light-dark(#FFEFAE, #0D2B33);
     --pool-base: light-dark(#007190, #00475B); --pool-line: light-dark(#1A84A0, #0A5A72); --pool-core: light-dark(#7CC6C8, #2F8697);
   }
@@ -172,7 +174,7 @@ nav.solid .tools .btn { background: var(--text); color: var(--bg); border-color:
 .plate.field { background: #1E4D2B; aspect-ratio: 16 / 10; display: grid; align-items: center; }
 .field img { width: 100%; height: auto; }
 .plate { position: relative; overflow: hidden; display: block; }
-.lab { background: var(--ink); color: #E8F0EC; display: flex; flex-direction: column; }
+.lab { background: var(--slab); color: #E8F0EC; display: flex; flex-direction: column; }
 .lab canvas { width: 100%; aspect-ratio: 16 / 11; cursor: crosshair; touch-action: manipulation; }
 .lab-bar { display: flex; flex-wrap: wrap; align-items: stretch; border-top: 1px solid #2C4B53; font-size: 15px; }
 .lab-bar > * { min-height: 48px; }
@@ -264,7 +266,7 @@ footer { margin-top: var(--pad); font-size: 15px; }
 .grid-view .cols { position: fixed; inset: 0; z-index: 50; pointer-events: none; display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: var(--gap); }
 .grid-view[hidden] { display: none; }
 .grid-view i { background: rgb(255 90 60 / .13); outline: 1px solid rgb(255 90 60 / .35); }
-.grid-bar { position: fixed; z-index: 51; left: 50%; bottom: 20px; translate: -50%; display: flex; align-items: center; gap: 20px; width: max-content; max-width: calc(100vw - 32px); padding-left: 18px; background: var(--ink); color: #E8F0EC; font-size: 15px; line-height: 1.35; }
+.grid-bar { position: fixed; z-index: 51; left: 50%; bottom: 20px; translate: -50%; display: flex; align-items: center; gap: 20px; width: max-content; max-width: calc(100vw - 32px); padding-left: 18px; background: var(--slab); color: #E8F0EC; font-size: 15px; line-height: 1.35; }
 .grid-bar button { min-height: 48px; padding: 0 18px; font-weight: 600; background: var(--lemon); color: var(--ink); white-space: nowrap; }
 [data-spec] { position: relative; }
 [data-spec]::before { content: attr(data-spec); position: absolute; left: 0; bottom: 100%; z-index: 45; padding: 3px 7px; background: #B5321A; color: #fff; font: 500 12px/1.4 var(--mono); letter-spacing: 0; white-space: nowrap; }

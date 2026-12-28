@@ -96,7 +96,7 @@ test('the palette keeps its contrast', () => {
   const ratio = (a, b) => { const [x, y] = [lum(a), lum(b)].sort((p, q) => q - p); return (x + 0.05) / (y + 0.05); };
   const pool = Object.fromEntries([...css.matchAll(/--pool-(base|line): light-dark\((#\w{6}), (#\w{6})\)/g)].map((m) => [m[1], [m[2], m[3]]]));
   const [paper, ink, lemon, sage, blue] = ['#FBF8EF', '#0D2B33', '#FFEFAE', '#96D1AA', '#007190'];
-  const pairs = [[ink, paper], ['#4A5F63', paper], ['#E8F0EC', ink], ['#A9C4C0', ink], [ink, sage], [ink, lemon], [paper, blue], ['#7F9C9C', ink], [ink, '#A9CFDA'], ['#E8F0EC', '#1F5566'], [ink, '#7CC3D8'],
+  const pairs = [[ink, paper], ['#4A5F63', paper], ['#E8F0EC', ink], ['#A9C4C0', ink], [ink, sage], [ink, lemon], [paper, blue], ['#7F9C9C', ink], [ink, '#A9CFDA'], ['#E8F0EC', '#1F5566'], [ink, '#7CC3D8'], ['#A9C4C0', '#12363F'],
     ...pool.base.map((c) => [paper, c])];
   for (const [a, b] of pairs) assert.ok(ratio(a, b) >= 4.5, `${a} on ${b} is ${ratio(a, b).toFixed(2)}`);
   for (const c of [...pool.base, ...pool.line]) assert.ok(ratio(lemon, c) >= 3, `the name on ${c} is ${ratio(lemon, c).toFixed(2)}`);

@@ -12,7 +12,7 @@ The four brand colors are Wada's, with hex values from [mattdesl/dictionary-of-c
 | Benzol Green | `#00978D` | Data marks only: CSAT squares and certification markers. Too weak for text on Paper (3.4) |
 | Cobalt Green ("sage") | `#96D1AA` | The certifications plate, hovers, terminal prompt |
 | Pale Lemon Yellow | `#FFEFAE` | The name, the main button on the pool, the contact plate |
-| Ink | `#0D2B33` | Text and controls; the page in dark mode |
+| Ink | `#0D2B33` | Text and controls; the page in dark mode, where the K-means plate goes to `#12363F` to stand off it |
 | Paper | `#FBF8EF` | The page in light mode |
 
 - Color comes in whole plates, edge to edge. No gradients, glows, tinted cards or shadows.
