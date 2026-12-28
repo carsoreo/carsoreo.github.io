@@ -387,9 +387,21 @@ html:not(.js) nav ul { flex-wrap: wrap; margin-left: 0; }
 @media print {
   :root { color-scheme: light !important; }
   h2 { animation: none !important; font-stretch: 100% !important; }
-  .skip, .hundred, .reveal-toggle, #inspect, #copy, .try, .swatches, .field { display: none !important; }
-  nav, .water, .term, .lab, .actions, .grid-view, .chart, .pair .plate, .about img { display: none !important; }
+  .skip, .hundred, .reveal-toggle, #inspect, #copy, .try, .swatches, .field, .collapse:not(.open) { display: none !important; }
+  nav, .water, .term, .lab, .hero .actions, .grid-view, .chart, .pair .plate, .about img, #contact .btn[href$=".pdf"] { display: none !important; }
   .hero { min-height: 0; padding: 0; background: none; color: #000; }
   .hero h1, .wet h1 { color: #000; font-size: 48px; }
   section { padding-block: 20px; }
+  h2 { font-size: 34px; }
+  .career { margin-top: 20px; }
+  .job { padding-bottom: 28px; }
+  .wide, .case-file, .pair, .repos-head { margin-top: 32px; }
+  h2, h3, .when, .meta, .repos-head { break-after: avoid; }
+  li, .skills div, .pair, .case-file .text { break-inside: avoid; }
+  /* The buttons become plain lines, with the addresses a reader on paper cannot click. */
+  .address { font-size: 34px; margin-bottom: 12px; }
+  #contact .actions { display: grid; gap: 4px; }
+  #contact .btn { min-height: 0; padding: 0; border: 0; font-weight: 400; line-height: 1.5; }
+  #contact .btn[href^="http"]::after { content: attr(href); }
+  footer { margin-top: 24px; }
 }
